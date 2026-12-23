@@ -1,0 +1,8 @@
+2026-12-23T19:17:45.460Z INFO  [none] PayLedgerApplication : Started PayLedgerApplication in 15.596 seconds
+2026-12-23T19:17:59.084Z WARN  [none] SpringDocAppInitializer : SpringDoc /swagger-ui.html endpoint is enabled by default.
+2026-12-23T19:18:02.001Z INFO  [6f0c2a11-7b1e-4f55-9f43-0d5f7b2a9c10] Access : request method=POST path=/api/v1/transfers status=422 durationMs=18
+2026-12-23T19:18:02.000Z WARN  [6f0c2a11-7b1e-4f55-9f43-0d5f7b2a9c10] GlobalExceptionHandler : error code=INSUFFICIENT_FUNDS status=422
+2026-12-23T19:19:10.500Z WARN  [0b1c2d3e-aaaa-bbbb-cccc-1234567890ab] RefreshTokenService : auth.refresh_token_reuse userId=7
+2026-12-23T19:19:11.000Z ERROR [0b1c2d3e-aaaa-bbbb-cccc-1234567890ab] GlobalExceptionHandler : error code=INTERNAL_ERROR exception=NullPointerException
+java.lang.NullPointerException: boom
+	at com.anazzm.payledger.Example.run(Example.java:1)

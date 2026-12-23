@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Tests and coverage gate
+        run: ./mvnw -B -ntp verify
+      - name: Analyse a generated log with a 64 MB heap
+        run: |
+          java -jar target/log-pulse.jar generate target/big.log 1000000
+          java -Xmx64m -jar target/log-pulse.jar report target/big.log | tee target/report.txt
+          grep -q 'Lines read       1001062' target/report.txt
+          { echo '```'; cat target/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-and-coverage-reports
+          path: |
+            target/site/jacoco/
+            target/surefire-reports/
+          if-no-files-found: ignore
+
+  benchmarks:
+    name: Benchmarks still run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      # One short iteration each. Shared CI machines are too noisy for real measurements; this only catches breakage.
+      - run: ./mvnw -B -ntp -Pbench package -DskipTests
+      - run: java -jar target/log-pulse-benchmarks.jar -f 1 -wi 0 -i 1 -r 200ms -foe true
